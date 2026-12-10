@@ -6,7 +6,7 @@ import { Flashcard } from '../components/Flashcard';
 import { SpeakButton } from '../components/SpeakButton';
 import { BackIcon } from '../components/Icons';
 import { GRADES } from '../labels';
-import { DAILY_DAYS, dailyLabel, dayTest, dayWords, loadPassedDays, markDayPassed, parseDay, testScore } from '../lib/daily';
+import { DAILY_DAYS, dailyLabel, dayTest, dayTestBothWays, dayWords, loadPassedDays, markDayPassed, parseDay, testScore } from '../lib/daily';
 import { toHangul } from '../lib/kana';
 import { shuffle } from '../lib/random';
 
@@ -14,24 +14,28 @@ import { shuffle } from '../lib/random';
  * A day's test, the same way as 오늘의 학습: flip the card, then 몰랐음 / 헷갈림 / 알았음. Only 알았음 on every
  * card is 100점, which passes the day; anything less offers the same words again, in a new order, until it is.
  * The earlier words lean on days not passed yet and are drawn afresh on every start and every 다시 하기.
- * Two halves: the twenty words read as Japanese (뜻 떠올리기), then the same words from their Korean meaning
- * (일본어 떠올리기), forty cards in all.
+ * Two halves: twenty words read as Japanese (뜻 떠올리기), then twenty from their Korean meaning (일본어 떠올리기),
+ * forty cards in all. Both halves have all of the day's own words; the earlier words differ between them.
  * The grades stay in this test: nothing goes to 복습표, 헷갈리는 단어 or 오늘의 학습, so 하루 단어 is its own track.
  */
 export default function DailyTest({ only = false }: { only?: boolean }) {
   const day = parseDay(useParams().day);
   if (day === null) return <Navigate to="/daily" replace />;
   // 오늘 단어만: just the day's ten words both ways, a practice run that never marks the day passed.
-  if (only) return <Run key={`only-${day}`} day={day} draw={() => shuffle(dayWords(day)).map((item) => ({ item, earlier: false }))} userId={undefined} only />;
+  if (only) {
+    const own = () => dayWords(day).map((item) => ({ item, earlier: false }));
+    return <Run key={`only-${day}`} day={day} draw={() => ({ forward: shuffle(own()), reverse: shuffle(own()) })} userId={undefined} only />;
+  }
   return <Test key={day} day={day} />;
 }
 
 type Word = ReturnType<typeof dayTest>[number];
 type Card = Word & { reverse: boolean };
+type Draw = { forward: Word[]; reverse: Word[] };
 
-/** The words Japanese → Korean, then the same words in a new order Korean → Japanese. */
-function bothWays(words: Word[]): Card[] {
-  return [...words.map((w) => ({ ...w, reverse: false })), ...shuffle(words).map((w) => ({ ...w, reverse: true }))];
+/** The 일→한 words, then the 한→일 words. */
+function bothWays({ forward, reverse }: Draw): Card[] {
+  return [...forward.map((w) => ({ ...w, reverse: false })), ...reverse.map((w) => ({ ...w, reverse: true }))];
 }
 const NO_COUNTS: Record<Grade, number> = { good: 0, hard: 0, again: 0 };
 
@@ -57,10 +61,10 @@ function Test({ day }: { day: number }) {
       </div>
     );
   }
-  return <Run day={day} draw={() => dayTest(day, passed)} userId={user?.id} />;
+  return <Run day={day} draw={() => dayTestBothWays(day, passed)} userId={user?.id} />;
 }
 
-function Run({ day, draw, userId, only = false }: { day: number; draw: () => Word[]; userId: string | undefined; only?: boolean }) {
+function Run({ day, draw, userId, only = false }: { day: number; draw: () => Draw; userId: string | undefined; only?: boolean }) {
   const [queue, setQueue] = useState(() => bothWays(draw()));
   const [round, setRound] = useState(1);
   const [index, setIndex] = useState(0);
