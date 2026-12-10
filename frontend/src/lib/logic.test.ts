@@ -609,26 +609,21 @@ describe('하루 단어', () => {
     expect(new Set(caught.map((c) => c.item.id)).size).toBe(10);
   });
 
-  it('gives 일→한 and 한→일 all of the day\'s words but different earlier ones', () => {
+  it('gives 일→한 and 한→일 all of the day\'s words, each with its own random earlier ones', () => {
     const ids = (cards: { item: { id: string }; earlier: boolean }[], earlier: boolean) =>
       cards.filter((c) => c.earlier === earlier).map((c) => c.item.id).sort();
+    let differ = 0;
     for (let i = 0; i < 20; i++) {
       const { forward, reverse } = dayTestBothWays(5, new Set(), seededRng(`b${i}`));
       expect(forward).toHaveLength(20);
       expect(reverse).toHaveLength(20);
       expect(ids(forward, false)).toEqual(dayWords(5).map((w) => w.id).sort());
       expect(ids(reverse, false)).toEqual(dayWords(5).map((w) => w.id).sort());
-      const back = new Set(ids(reverse, true));
-      expect(back.size).toBe(10);
-      expect(ids(forward, true).some((id) => back.has(id))).toBe(false);
+      expect(new Set(ids(reverse, true)).size).toBe(10);
+      if (ids(forward, true).join() !== ids(reverse, true).join()) differ++;
     }
-    // Owed days still come first in both halves: day 10 with 8 and 9 owed has twenty owed words, ten each way.
-    const owed = dayTestBothWays(10, new Set([1, 2, 3, 4, 5, 6, 7]), seededRng('o'));
-    const at = (cards: typeof owed.forward) => cards.filter((c) => c.earlier).map((c) => DAILY_WORDS.indexOf(c.item));
-    expect([...at(owed.forward), ...at(owed.reverse)].sort((a, b) => a - b)).toEqual(Array.from({ length: 20 }, (_, i) => 70 + i));
-    // Day 2 has only day 1's ten earlier words, so both halves share them.
-    const two = dayTestBothWays(2);
-    expect(ids(two.forward, true)).toEqual(ids(two.reverse, true));
+    // Drawn separately, so the two halves' earlier words are not the same set every time.
+    expect(differ).toBeGreaterThan(0);
     // Day 1 is just its own ten both ways.
     expect(dayTestBothWays(1).reverse).toHaveLength(10);
   });

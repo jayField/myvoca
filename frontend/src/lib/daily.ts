@@ -40,22 +40,19 @@ export function testSeed(date: string, day: number): string {
 
 /**
  * All of the day's own words plus DAILY_REVIEW earlier ones: words from the backlog days first, the rest at random
- * from the other earlier days. Mixed together. Earlier words in `avoid` are used only when nothing else is left.
+ * from the other earlier days. Mixed together.
  */
-export function dayTest(
-  day: number,
-  passed: ReadonlySet<number> = new Set(),
-  rng: Rng = Math.random,
-  avoid: ReadonlySet<string> = new Set(),
-): { item: Item; earlier: boolean }[] {
+export function dayTest(day: number, passed: ReadonlySet<number> = new Set(), rng: Rng = Math.random): { item: Item; earlier: boolean }[] {
   const backlog = new Set(backlogDays(day, passed));
   const before = DAILY_WORDS.slice(0, (day - 1) * DAILY_SIZE);
-  const fresh = before.filter((w) => !avoid.has(w.id));
-  const owed = fresh.filter((w) => backlog.has(Math.floor(DAILY_WORDS.indexOf(w) / DAILY_SIZE) + 1));
-  const earlier = sample(owed, DAILY_REVIEW, rng);
-  const fill = (pool: Item[]) => earlier.push(...sample(pool.filter((w) => !earlier.includes(w)), DAILY_REVIEW - earlier.length, rng));
-  fill(fresh);
-  fill(before);
+  const owed = before.filter((_, i) => backlog.has(Math.floor(i / DAILY_SIZE) + 1));
+  const first = sample(owed, DAILY_REVIEW, rng);
+  const rest = sample(
+    before.filter((w) => !first.includes(w)),
+    DAILY_REVIEW - first.length,
+    rng,
+  );
+  const earlier = [...first, ...rest];
   return shuffle(
     [...dayWords(day).map((item) => ({ item, earlier: false })), ...earlier.map((item) => ({ item, earlier: true }))],
     rng,
@@ -63,17 +60,15 @@ export function dayTest(
 }
 
 /**
- * The two halves of a day's test: 일→한 and 한→일 each have all of the day's own words, but different earlier
- * words where there are enough of them (day 2 has only day 1's ten, so both halves share them).
+ * The two halves of a day's test: 일→한 and 한→일 each have all of the day's own words, and each draws its own
+ * earlier words at random, so the two may share some or none.
  */
 export function dayTestBothWays(
   day: number,
   passed: ReadonlySet<number> = new Set(),
   rng: Rng = Math.random,
 ): { forward: ReturnType<typeof dayTest>; reverse: ReturnType<typeof dayTest> } {
-  const forward = dayTest(day, passed, rng);
-  const used = new Set(forward.filter((c) => c.earlier).map((c) => c.item.id));
-  return { forward, reverse: dayTest(day, passed, rng, used) };
+  return { forward: dayTest(day, passed, rng), reverse: dayTest(day, passed, rng) };
 }
 
 /** JLPT level of a day, from its first word: N5, N4 or N3. */
