@@ -268,7 +268,7 @@ a {
     inset: auto 0 0 0;
     z-index: 10;
     display: grid;
-    grid-template-columns: repeat(12, 1fr);
+    grid-template-columns: repeat(13, minmax(0, 1fr));
     padding-bottom: env(safe-area-inset-bottom);
     background: var(--surface);
     border-top: 1px solid var(--border-soft);
@@ -2316,6 +2316,214 @@ a.device-box:hover {
 
 .pattern-ja [lang='ja'] {
   font-size: 1.0625rem;
+}
+
+/* ---------- 문법 ---------- */
+
+rt {
+  font-size: 0.55em;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.grammar-chapter + .grammar-chapter {
+  margin-top: 2rem;
+}
+
+.grammar-chapter-summary {
+  margin: -0.25rem 0 0.75rem;
+  line-height: 2;
+}
+
+.grammar-toc {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.grammar-toc-row {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.75rem 1rem;
+}
+
+.grammar-toc-row:hover {
+  border-color: var(--border-accent);
+}
+
+.grammar-toc-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  line-height: 1.9;
+}
+
+.grammar-toc-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.grammar-no {
+  flex: none;
+  min-width: 2.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.grammar-title {
+  line-height: 1.8;
+}
+
+.grammar-meaning {
+  margin-top: 0.25rem;
+  color: var(--accent-soft);
+  line-height: 2;
+}
+
+.grammar-section {
+  margin-top: 1.75rem;
+}
+
+.grammar-prose {
+  line-height: 2.1;
+}
+
+.grammar-prose p + p {
+  margin-top: 0.75rem;
+}
+
+.grammar-tips {
+  margin: 0;
+  padding-left: 2.25rem;
+}
+
+.grammar-tips li + li {
+  margin-top: 0.5rem;
+}
+
+.grammar-forms th {
+  width: 30%;
+  font-weight: 500;
+}
+
+.grammar-forms td {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  line-height: 1.9;
+}
+
+.grammar-form-ja {
+  font-size: 1.0625rem;
+}
+
+.grammar-examples {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.grammar-example-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.grammar-example-ja {
+  margin-top: 0.25rem;
+  font-size: clamp(1.25rem, 0.6vw + 1.05rem, 1.5rem);
+  line-height: 2.2;
+}
+
+.grammar-example-ko {
+  margin-top: 0.25rem;
+  color: var(--accent-soft);
+}
+
+.grammar-reading {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-soft);
+}
+
+.grammar-reading-title {
+  margin-bottom: 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.grammar-words {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.grammar-word {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  text-align: center;
+}
+
+.grammar-word-ja {
+  font-size: 1.0625rem;
+  line-height: 1.9;
+}
+
+.grammar-word-ko {
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.grammar-read {
+  margin-top: 0.875rem;
+  line-height: 2.1;
+}
+
+.grammar-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.grammar-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  line-height: 1.9;
+}
+
+.grammar-pager-link:hover {
+  border-color: var(--border-accent);
+}
+
+.grammar-pager-link--next {
+  grid-column: 2;
+  text-align: right;
+}
+
+.grammar-pager-title {
+  font-weight: 600;
 }
 
 /* ---------- 회화 노트 그룹 ---------- */

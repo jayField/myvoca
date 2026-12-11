@@ -79,6 +79,13 @@ export const PatternIcon = () => (
   </Icon>
 );
 
+export const GrammarIcon = () => (
+  <Icon>
+    <path d="M6 4h9l3 3v13H6z" />
+    <path d="M9 10h6M9 13.5h6M9 17h3" />
+  </Icon>
+);
+
 export const TableIcon = () => (
   <Icon>
     <rect x="4" y="4" width="16" height="16" rx="2" />

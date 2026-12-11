@@ -12,6 +12,8 @@ import DailyTest from './pages/DailyTest';
 import Feedback from './pages/Feedback';
 import Decks from './pages/Decks';
 import Home from './pages/Home';
+import Grammar from './pages/Grammar';
+import GrammarPoint from './pages/GrammarPoint';
 import Kana from './pages/Kana';
 import Patterns from './pages/Patterns';
 import Numbers from './pages/Numbers';
@@ -55,6 +57,8 @@ createRoot(document.getElementById('root')!).render(
             <Route path="kana" element={<Kana />} />
             <Route path="numbers" element={<Numbers />} />
             <Route path="patterns" element={<Patterns />} />
+            <Route path="grammar" element={<Grammar />} />
+            <Route path="grammar/:id" element={<GrammarPoint />} />
             <Route path="songs" element={<Songs />} />
             <Route path="songs/:songId" element={<Song />} />
             <Route path="quiz" element={<Quiz />} />
